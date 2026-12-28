@@ -11,7 +11,6 @@ header{background:#111;padding:14px 12px;text-align:center}
 header h1{color:#fff;font-size:2rem;letter-spacing:5px;margin-bottom:10px}
 .search{display:flex;background:#fff;border-radius:30px;overflow:hidden;max-width:700px;margin:auto}
 .search input{flex:1;border:none;padding:12px 16px;font-size:1rem;outline:none}
-.search span{background:#000;color:#fff;padding:12px 18px}
 .wrap{max-width:1000px;margin:auto;padding:0 12px}
 .banner{margin:14px 0;border-radius:14px;padding:50px 20px;text-align:center;color:#fff;background:linear-gradient(135deg,#111,#8b0000)}
 .banner h2{font-size:1.8rem;letter-spacing:2px}
@@ -26,7 +25,7 @@ h3.sec{text-align:center;margin:18px 0 12px;font-size:1.4rem}
 .cat .ph{background:#e6e6e6;display:flex;align-items:center;justify-content:center;color:#999;font-size:.8rem}
 .cat b{font-size:.95rem}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.cats{grid-template-columns:repeat(6,1fr)}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.cats{grid-template-columns:repeat(7,1fr)}}
 .card{background:#fff;border-radius:12px;padding:8px;position:relative}
 .card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px}
 .badge{position:absolute;top:12px;left:12px;background:#000;color:#fff;border-radius:20px;padding:4px 10px;font-size:.8rem}
@@ -37,9 +36,8 @@ h3.sec{text-align:center;margin:18px 0 12px;font-size:1.4rem}
 .pr .new{font-weight:bold;font-size:1.1rem}
 .btn{background:#111;color:#fff;border:none;border-radius:25px;padding:10px 18px;font-size:1rem;cursor:pointer;width:100%}
 .soon{grid-column:1/-1;text-align:center;color:#777;padding:40px 0}
-.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0;border-top:1px solid #ddd;z-index:5}
-.bottom a{text-decoration:none;color:#111;font-size:.85rem;text-align:center}
-.bottom a span{display:block;font-size:1.3rem}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #ddd;z-index:5}
+.bottom a{text-decoration:none;color:#111;font-size:.95rem;font-weight:bold}
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:16px;z-index:10}
 #modal .box{background:#fff;border-radius:12px;padding:22px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
 #modal img{width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-bottom:8px}
@@ -52,33 +50,33 @@ h3.sec{text-align:center;margin:18px 0 12px;font-size:1.4rem}
 </style>
 </head>
 <body>
-<header><h1>RICH ONE</h1><div class="search"><input id="q" placeholder="পণ্য খুঁজুন"><span>🔍</span></div></header>
+<header><h1>RICH ONE</h1><div class="search"><input id="q" placeholder="Product khujun"></div></header>
 <div class="wrap">
-<div class="banner"><h2>নতুন কালেকশন</h2><p>স্টাইল আর আরামের নতুন নাম</p></div>
-<div class="strip"><div>🚚 সারা বাংলাদেশে হোম ডেলিভারি</div><div>💵 ক্যাশ অন ডেলিভারি</div></div>
-<h3 class="sec">টপ ক্যাটাগরি</h3>
+<div class="banner"><h2>Notun Collection</h2><p>Style ar Aramer Notun Naam</p></div>
+<div class="strip"><div>Shara Bangladeshe Home Delivery</div><div>Cash on Delivery</div></div>
+<h3 class="sec">Top Category</h3>
 <div class="cats" id="cats"></div>
-<h3 class="sec" id="title">সব পণ্য</h3>
+<h3 class="sec" id="title">Shob Product</h3>
 <div class="grid" id="products"></div>
 </div>
 
-<div class="bottom" id="home">
-<a href="#" onclick="window.scrollTo(0,0);return false"><span>🏠</span>হোম</a>
-<a href="#title"><span>🛍️</span>শপ</a>
-<a href="tel:01914503880"><span>📞</span>কল</a>
-<a href="https://wa.me/8801914503880"><span>💬</span>হোয়াটসঅ্যাপ</a>
+<div class="bottom">
+<a href="#" onclick="window.scrollTo(0,0);return false">Home</a>
+<a href="#title">Shop</a>
+<a href="tel:01914503880">Call</a>
+<a href="https://wa.me/8801914503880">WhatsApp</a>
 </div>
 
 <div id="modal"><div class="box">
 <img id="mimg" alt="">
 <h3 id="mname"></h3><p id="mprice" style="font-weight:bold;margin:6px 0"></p>
-<label>আপনার নাম</label><input id="fname" type="text">
-<label>ফোন নম্বর</label><input id="fphone" type="tel">
-<label>পুরো ঠিকানা</label><textarea id="faddr" rows="3"></textarea>
-<label>সাইজ</label><select id="fsize"><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
-<label>কয়টা নিবেন</label><input id="fqty" type="number" min="1" value="1">
-<p style="margin-top:10px">পেমেন্ট: ক্যাশ অন ডেলিভারি</p>
-<div class="row"><button class="btn cancel" id="cancelBtn">বাতিল</button><button class="btn" id="sendBtn">অর্ডার নিশ্চিত করুন</button></div>
+<label>Apnar Naam</label><input id="fname" type="text">
+<label>Phone Number</label><input id="fphone" type="tel">
+<label>Puro Thikana</label><textarea id="faddr" rows="3"></textarea>
+<label>Size</label><select id="fsize"><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+<label>Koyta Niben</label><input id="fqty" type="number" min="1" value="1">
+<p style="margin-top:10px">Payment: Cash on Delivery</p>
+<div class="row"><button class="btn cancel" id="cancelBtn">Batil</button><button class="btn" id="sendBtn">Order Nishchit Korun</button></div>
 <p id="msg"></p>
 </div></div>
 
@@ -96,19 +94,20 @@ const firebaseConfig = {
 };
 const db = getFirestore(initializeApp(firebaseConfig));
 
-// ===== দাম এখানে বদলান। OLD হলো কাটা পুরনো দাম, 0 দিলে ছাড় দেখাবে না =====
+// ===== Dam ekhane bodlan. OLD holo kata purono dam, 0 dile chhar dekhabe na =====
 const WAFFLE = "021E481F-E9D5-4CF7-9460-2747B1D99AC1.jpeg";
 const WAFFLE_PRICE = 650, WAFFLE_OLD = 750;
 const HOODIE_PRICE = 730, HOODIE_OLD = 850;
-// ====================================================================
+// ==================================================================
 
 const categories = [
- { key:"pant", name:"প্যান্ট", items:[] },
- { key:"shirt", name:"শার্ট", items:[] },
- { key:"drop", name:"ড্রপ শোল্ডার", items:[ {name:"প্রিমিয়াম ওয়াফেল টি", price:WAFFLE_PRICE, old:WAFFLE_OLD, img:WAFFLE} ] },
- { key:"tee", name:"বেসিক টি-শার্ট", items:[] },
- { key:"bandana", name:"ব্যান্ডানা", items:[] },
- { key:"hoodie", name:"হুডি", items:[] }
+ { key:"pant", name:"Pant", items:[] },
+ { key:"shirt", name:"Shirt", items:[] },
+ { key:"drop", name:"Drop Shoulder", items:[] },
+ { key:"tee", name:"Basic T-Shirt", items:[] },
+ { key:"waffle", name:"Waffle Tee", items:[ {name:"Premium Waffle Tee", price:WAFFLE_PRICE, old:WAFFLE_OLD, img:WAFFLE} ] },
+ { key:"bandana", name:"Bandana", items:[] },
+ { key:"hoodie", name:"Hoodie", items:[] }
 ];
 
 const catsBox = document.getElementById("cats");
@@ -124,9 +123,9 @@ function drawCats(){
   categories.forEach(c => {
     const d = document.createElement("div");
     d.className = "cat" + (c.key === activeKey ? " active" : "");
-    const pic = c.items.length ? '<img src="'+c.items[0].img+'" alt="">' : '<div class="ph">শীঘ্রই</div>';
+    const pic = c.items.length ? '<img src="'+c.items[0].img+'" alt="">' : '<div class="ph">Shighroi</div>';
     d.innerHTML = pic + '<b>'+c.name+'</b>';
-    d.onclick = () => { activeKey = (activeKey === c.key) ? null : c.key; draw(); document.getElementById("title").scrollIntoView({behavior:"smooth"}); };
+    d.onclick = () => { activeKey = (activeKey === c.key) ? null : c.key; draw(); title.scrollIntoView({behavior:"smooth"}); };
     catsBox.appendChild(d);
   });
 }
@@ -136,18 +135,18 @@ function draw(){
   const text = q.value.trim().toLowerCase();
   let list;
   if(activeKey){ const c = categories.find(x => x.key === activeKey); title.textContent = c.name; list = c.items.map(i => ({...i, cat:c.name})); }
-  else { title.textContent = "সব পণ্য"; list = allItems(); }
+  else { title.textContent = "Shob Product"; list = allItems(); }
   if(text) list = list.filter(i => i.name.toLowerCase().includes(text));
   box.innerHTML = "";
-  if(!list.length){ box.innerHTML = '<p class="soon">শীঘ্রই আসছে</p>'; return; }
+  if(!list.length){ box.innerHTML = '<p class="soon">Shighroi Ashche</p>'; return; }
   list.forEach(it => {
     const d = document.createElement("div");
     d.className = "card";
     const off = it.old && it.old > it.price ? Math.round((it.old - it.price) * 100 / it.old) : 0;
     d.innerHTML = (off ? '<span class="badge">-'+off+'%</span>' : '') +
-      '<img src="'+it.img+'" alt="" loading="lazy"><h4>'+it.name+'</h4><p class="stock">✓ স্টকে আছে</p>' +
-      '<p class="pr">' + (off ? '<span class="old">'+it.old+'৳</span>' : '') + '<span class="new">'+it.price+'৳</span></p>' +
-      '<button class="btn">অর্ডার করুন</button>';
+      '<img src="'+it.img+'" alt="" loading="lazy"><h4>'+it.name+'</h4><p class="stock">Stock-e Ache</p>' +
+      '<p class="pr">' + (off ? '<span class="old">'+it.old+' Tk</span>' : '') + '<span class="new">'+it.price+' Tk</span></p>' +
+      '<button class="btn">Order Korun</button>';
     d.querySelector("button").onclick = () => openModal(it);
     box.appendChild(d);
   });
@@ -160,7 +159,7 @@ async function loadHoodies(){
     const files = await r.json();
     categories.find(c => c.key === "hoodie").items = files
       .filter(f => /\.(jpe?g|png|webp)$/i.test(f.name) && f.name !== WAFFLE)
-      .map((f,i) => ({name:"হুডি "+(i+1), price:HOODIE_PRICE, old:HOODIE_OLD, img:f.name}));
+      .map((f,i) => ({name:"Hoodie "+(i+1), price:HOODIE_PRICE, old:HOODIE_OLD, img:f.name}));
   }catch(e){}
   draw();
 }
@@ -171,7 +170,7 @@ function openModal(it){
   selected = it;
   document.getElementById("mimg").src = it.img;
   document.getElementById("mname").textContent = it.name;
-  document.getElementById("mprice").textContent = it.price + "৳";
+  document.getElementById("mprice").textContent = it.price + " Tk";
   msg.textContent = "";
   modal.style.display = "flex";
 }
@@ -181,7 +180,7 @@ document.getElementById("sendBtn").onclick = async () => {
   const name = document.getElementById("fname").value.trim();
   const phone = document.getElementById("fphone").value.trim();
   const addr = document.getElementById("faddr").value.trim();
-  if(!name || !phone || !addr){ msg.style.color="red"; msg.textContent="নাম, ফোন আর ঠিকানা দিন"; return; }
+  if(!name || !phone || !addr){ msg.style.color="red"; msg.textContent="Naam, phone ar thikana din"; return; }
   const btn = document.getElementById("sendBtn"); btn.disabled = true;
   try{
     await addDoc(collection(db, "orders"), {
@@ -192,10 +191,10 @@ document.getElementById("sendBtn").onclick = async () => {
       payment: "Cash on Delivery", status: "new", createdAt: serverTimestamp()
     });
     msg.style.color = "green";
-    msg.textContent = "আপনার অর্ডার পাওয়া গেছে। আমরা শীঘ্রই ফোন করব।";
+    msg.textContent = "Apnar order paoa gechhe. Amra shighroi phone korbo.";
     setTimeout(() => { modal.style.display = "none"; }, 2500);
   }catch(e){
-    msg.style.color = "red"; msg.textContent = "অর্ডার যায়নি, আবার চেষ্টা করুন";
+    msg.style.color = "red"; msg.textContent = "Order jayni, abar chesta korun";
   }
   btn.disabled = false;
 };
