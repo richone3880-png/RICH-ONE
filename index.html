@@ -3,46 +3,173 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rich One - Clothing Brand</title>
+<title>Rich One</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial,sans-serif;color:#111;background:#fff}
-header{background:#111;color:#fff;text-align:center;padding:80px 20px}
-header h1{font-size:3rem;letter-spacing:4px}
-header p{margin:16px 0 28px;color:#ccc;font-size:1.1rem}
-.btn{display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:14px 32px;border-radius:30px;font-size:1.1rem;font-weight:bold}
-.btn:hover{background:#1ebe5a}
-section{padding:50px 20px;max-width:1000px;margin:auto;text-align:center}
-section h2{margin-bottom:24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-.card{border:1px solid #ddd;border-radius:10px;padding:16px}
-.card img{width:100%;border-radius:8px;margin-bottom:12px}
-.card h3{margin-bottom:8px}
-.price{font-size:1.3rem;font-weight:bold;margin:8px 0}
-.card .btn{margin-top:12px;padding:10px 24px;font-size:1rem}
-footer{background:#111;color:#aaa;text-align:center;padding:24px}
+header{background:#111;color:#fff;text-align:center;padding:40px 20px 20px}
+header h1{font-size:2.4rem;letter-spacing:4px}
+header p{color:#ccc;margin-top:8px}
+nav{background:#111;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 10px 20px}
+nav button{background:#222;color:#fff;border:1px solid #444;border-radius:20px;padding:10px 16px;font-size:1rem;cursor:pointer}
+nav button.active{background:#fff;color:#111;font-weight:bold}
+main{max-width:1000px;margin:auto;padding:30px 16px}
+main h2{text-align:center;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{border:1px solid #ddd;border-radius:10px;padding:14px;text-align:center}
+.card img{width:100%;border-radius:8px;margin-bottom:10px}
+.noimg{background:#eee;border-radius:8px;height:200px;display:flex;align-items:center;justify-content:center;color:#888;margin-bottom:10px}
+.price{font-size:1.2rem;font-weight:bold;margin:8px 0}
+.btn{background:#111;color:#fff;border:none;border-radius:25px;padding:12px 28px;font-size:1rem;cursor:pointer}
+.empty{text-align:center;color:#777;padding:40px 0}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:16px;z-index:10}
+#modal .box{background:#fff;border-radius:12px;padding:22px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+#modal h3{margin-bottom:12px}
+#modal label{display:block;margin:10px 0 4px;font-size:.95rem}
+#modal input,#modal select,#modal textarea{width:100%;padding:11px;border:1px solid #bbb;border-radius:8px;font-size:1rem}
+.row{display:flex;gap:10px;margin-top:16px}
+.row button{flex:1}
+.cancel{background:#ddd;color:#111}
+#msg{margin-top:12px;text-align:center;font-weight:bold}
+footer{background:#111;color:#aaa;text-align:center;padding:24px;margin-top:30px}
 </style>
 </head>
 <body>
 <header>
 <h1>RICH ONE</h1>
 <p>স্টাইল আর আরামের নতুন নাম</p>
-<a class="btn" href="https://wa.me/8801914503880?text=আমি%20Rich%20One%20থেকে%20অর্ডার%20করতে%20চাই">অর্ডার করুন</a>
 </header>
-<section>
-<h2>আমাদের কালেকশন</h2>
-<div class="grid">
-<div class="card"><img src="021E481F-E9D5-4CF7-9460-2747B1D99AC1.jpeg" alt="Premium Waffle Tee"><h3>প্রিমিয়াম ওয়াফেল টি</h3><p class="price">৳650</p><a class="btn" href="https://wa.me/8801914503880?text=আমি%20প্রিমিয়াম%20ওয়াফেল%20টি%20অর্ডার%20করতে%20চাই">অর্ডার করুন</a></div>
-<div class="card"><h3>শার্ট</h3><p>অফিস ও পার্টির জন্য</p></div>
-<div class="card"><h3>হুডি</h3><p>শীতের জন্য আরামদায়ক</p></div>
+<nav id="nav"></nav>
+<main>
+<h2 id="title"></h2>
+<div class="grid" id="products"></div>
+</main>
+
+<div id="modal">
+<div class="box">
+<h3 id="mname"></h3>
+<p id="mprice" class="price"></p>
+<label>আপনার নাম</label>
+<input id="fname" type="text">
+<label>ফোন নম্বর</label>
+<input id="fphone" type="tel">
+<label>পুরো ঠিকানা</label>
+<textarea id="faddr" rows="3"></textarea>
+<label>সাইজ</label>
+<select id="fsize"><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+<label>কয়টা নিবেন</label>
+<input id="fqty" type="number" min="1" value="1">
+<p style="margin-top:10px">পেমেন্ট: ক্যাশ অন ডেলিভারি</p>
+<div class="row">
+<button class="btn cancel" id="cancelBtn">বাতিল</button>
+<button class="btn" id="sendBtn">অর্ডার নিশ্চিত করুন</button>
 </div>
-</section>
-<section>
-<h2>কেন Rich One?</h2>
-<p>ভালো কাপড়, সুন্দর ডিজাইন, ঠিক দামে।</p>
-<br>
-<a class="btn" href="https://wa.me/8801914503880?text=আমি%20Rich%20One%20থেকে%20অর্ডার%20করতে%20চাই">হোয়াটসঅ্যাপে অর্ডার করুন</a>
-</section>
-<footer>© Rich One | হোয়াটসঅ্যাপ: 01914503880</footer>
+<p id="msg"></p>
+</div>
+</div>
+
+<footer>© Rich One</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBybRV86Dr6sXt4MdMzPrqGT9dFemkdXbE",
+  authDomain: "rich-one-ad14d.firebaseapp.com",
+  projectId: "rich-one-ad14d",
+  storageBucket: "rich-one-ad14d.firebasestorage.app",
+  messagingSenderId: "1033232240839",
+  appId: "1:1033232240839:web:8ab0bd75bf9117c73f2ee2"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// প্রতিটা পেজের পণ্য এখানে বদলাবেন। price এ 0 থাকলে দাম দেখাবে না।
+const categories = [
+  { key:"pant", name:"প্যান্ট", items:[ {name:"প্যান্ট", price:0, img:""} ] },
+  { key:"shirt", name:"শার্ট", items:[ {name:"শার্ট", price:0, img:""} ] },
+  { key:"drop", name:"ড্রপ শোল্ডার", items:[ {name:"প্রিমিয়াম ওয়াফেল টি", price:650, img:"021E481F-E9D5-4CF7-9460-2747B1D99AC1.jpeg"} ] },
+  { key:"tee", name:"বেসিক টি-শার্ট", items:[ {name:"বেসিক টি-শার্ট", price:0, img:""} ] },
+  { key:"bandana", name:"ব্যান্ডানা", items:[ {name:"ব্যান্ডানা", price:0, img:""} ] },
+  { key:"hoodie", name:"হুডি", items:[ {name:"হুডি", price:0, img:""} ] }
+];
+
+const nav = document.getElementById("nav");
+const box = document.getElementById("products");
+const title = document.getElementById("title");
+let current = null;
+
+function show(key){
+  const cat = categories.find(c => c.key === key);
+  current = cat;
+  title.textContent = cat.name;
+  [...nav.children].forEach(b => b.classList.toggle("active", b.dataset.key === key));
+  box.innerHTML = "";
+  cat.items.forEach((it, i) => {
+    const d = document.createElement("div");
+    d.className = "card";
+    const pic = it.img ? '<img src="'+it.img+'" alt="">' : '<div class="noimg">ছবি শীঘ্রই আসছে</div>';
+    const pr = it.price ? '<p class="price">৳'+it.price+'</p>' : '<p class="price">দাম শীঘ্রই</p>';
+    d.innerHTML = pic + '<h3>'+it.name+'</h3>' + pr + '<button class="btn">অর্ডার করুন</button>';
+    d.querySelector("button").onclick = () => openModal(it);
+    box.appendChild(d);
+  });
+}
+
+categories.forEach(c => {
+  const b = document.createElement("button");
+  b.textContent = c.name;
+  b.dataset.key = c.key;
+  b.onclick = () => show(c.key);
+  nav.appendChild(b);
+});
+
+const modal = document.getElementById("modal");
+const msg = document.getElementById("msg");
+let selected = null;
+
+function openModal(it){
+  selected = it;
+  document.getElementById("mname").textContent = it.name;
+  document.getElementById("mprice").textContent = it.price ? "৳"+it.price : "";
+  msg.textContent = "";
+  modal.style.display = "flex";
+}
+document.getElementById("cancelBtn").onclick = () => modal.style.display = "none";
+
+document.getElementById("sendBtn").onclick = async () => {
+  const name = document.getElementById("fname").value.trim();
+  const phone = document.getElementById("fphone").value.trim();
+  const addr = document.getElementById("faddr").value.trim();
+  if(!name || !phone || !addr){ msg.style.color="red"; msg.textContent="নাম, ফোন আর ঠিকানা দিন"; return; }
+  const btn = document.getElementById("sendBtn");
+  btn.disabled = true;
+  try{
+    await addDoc(collection(db, "orders"), {
+      product: selected.name,
+      price: selected.price,
+      category: current.name,
+      customerName: name,
+      phone: phone,
+      address: addr,
+      size: document.getElementById("fsize").value,
+      quantity: Number(document.getElementById("fqty").value) || 1,
+      payment: "Cash on Delivery",
+      status: "new",
+      createdAt: serverTimestamp()
+    });
+    msg.style.color = "green";
+    msg.textContent = "আপনার অর্ডার পাওয়া গেছে। আমরা শীঘ্রই ফোন করব।";
+    setTimeout(() => { modal.style.display = "none"; }, 2500);
+  }catch(e){
+    msg.style.color = "red";
+    msg.textContent = "অর্ডার যায়নি, আবার চেষ্টা করুন";
+  }
+  btn.disabled = false;
+};
+
+show("drop");
+</script>
 </body>
 </html>
