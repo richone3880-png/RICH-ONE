@@ -19,13 +19,14 @@ main h2{text-align:center;margin-bottom:20px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
 .card{border:1px solid #ddd;border-radius:10px;padding:10px;text-align:center}
 .card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;margin-bottom:8px}
-.noimg{background:#eee;border-radius:8px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;color:#888;margin-bottom:8px;font-size:.9rem}
 .card h3{font-size:1rem}
 .price{font-size:1.1rem;font-weight:bold;margin:6px 0}
 .btn{background:#111;color:#fff;border:none;border-radius:25px;padding:10px 22px;font-size:1rem;cursor:pointer}
+.soon{grid-column:1/-1;text-align:center;color:#777;padding:40px 0}
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:16px;z-index:10}
 #modal .box{background:#fff;border-radius:12px;padding:22px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
 #modal h3{margin-bottom:8px}
+#modal img{width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-bottom:8px}
 #modal label{display:block;margin:10px 0 4px;font-size:.95rem}
 #modal input,#modal select,#modal textarea{width:100%;padding:11px;border:1px solid #bbb;border-radius:8px;font-size:1rem}
 .row{display:flex;gap:10px;margin-top:16px}
@@ -41,6 +42,7 @@ footer{background:#111;color:#aaa;text-align:center;padding:24px;margin-top:30px
 <main><h2 id="title"></h2><div class="grid" id="products"></div></main>
 
 <div id="modal"><div class="box">
+<img id="mimg" alt="">
 <h3 id="mname"></h3><p id="mprice" class="price"></p>
 <label>আপনার নাম</label><input id="fname" type="text">
 <label>ফোন নম্বর</label><input id="fphone" type="tel">
@@ -68,42 +70,48 @@ const firebaseConfig = {
 };
 const db = getFirestore(initializeApp(firebaseConfig));
 
-// ===== নতুন ডিজাইন যোগ করতে শুধু একটা লাইন যোগ করুন =====
+const WAFFLE = "021E481F-E9D5-4CF7-9460-2747B1D99AC1.jpeg";
+const HOODIE_PRICE = 730;
+
 const categories = [
- { key:"pant", name:"প্যান্ট", items:[
-  // {name:"ডিজাইনের নাম", price:0, img:"ছবির-ফাইল.jpeg"},
- ]},
- { key:"shirt", name:"শার্ট", items:[
- ]},
- { key:"drop", name:"ড্রপ শোল্ডার", items:[
-  {name:"প্রিমিয়াম ওয়াফেল টি", price:650, img:"021E481F-E9D5-4CF7-9460-2747B1D99AC1.jpeg"},
- ]},
- { key:"tee", name:"বেসিক টি-শার্ট", items:[
- ]},
- { key:"bandana", name:"ব্যান্ডানা", items:[
- ]},
- { key:"hoodie", name:"হুডি", items:[
- ]}
+ { key:"pant", name:"প্যান্ট", items:[] },
+ { key:"shirt", name:"শার্ট", items:[] },
+ { key:"drop", name:"ড্রপ শোল্ডার", items:[ {name:"প্রিমিয়াম ওয়াফেল টি", price:650, img:WAFFLE} ] },
+ { key:"tee", name:"বেসিক টি-শার্ট", items:[] },
+ { key:"bandana", name:"ব্যান্ডানা", items:[] },
+ { key:"hoodie", name:"হুডি", items:[], auto:true }
 ];
-// ==========================================================
 
 const nav = document.getElementById("nav");
 const box = document.getElementById("products");
 const title = document.getElementById("title");
-let current = null, selected = null;
+let current = null, selected = null, hoodiesLoaded = false;
 
-function show(key){
+async function loadHoodies(cat){
+  if(hoodiesLoaded) return;
+  try{
+    const r = await fetch("https://api.github.com/repos/richone3880-png/RICH-ONE/contents/");
+    const files = await r.json();
+    cat.items = files
+      .filter(f => /\.(jpe?g|png|webp)$/i.test(f.name) && f.name !== WAFFLE)
+      .map((f,i) => ({name:"হুডি "+(i+1), price:HOODIE_PRICE, img:f.name}));
+    hoodiesLoaded = true;
+  }catch(e){}
+}
+
+async function show(key){
   current = categories.find(c => c.key === key);
   title.textContent = current.name;
   [...nav.children].forEach(b => b.classList.toggle("active", b.dataset.key === key));
+  box.innerHTML = '<p class="soon">লোড হচ্ছে...</p>';
+  if(current.auto) await loadHoodies(current);
+  if(current.key !== key && current.key !== (categories.find(c=>c.key===key)||{}).key) return;
   box.innerHTML = "";
-  if(!current.items.length){ box.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#777;padding:40px 0">শীঘ্রই আসছে</p>'; return; }
+  if(!current.items.length){ box.innerHTML = '<p class="soon">শীঘ্রই আসছে</p>'; return; }
   current.items.forEach(it => {
     const d = document.createElement("div");
     d.className = "card";
-    const pic = it.img ? '<img src="'+it.img+'" alt="">' : '<div class="noimg">ছবি শীঘ্রই</div>';
-    const pr = it.price ? '<p class="price">৳'+it.price+'</p>' : '<p class="price">দাম শীঘ্রই</p>';
-    d.innerHTML = pic + '<h3>'+it.name+'</h3>' + pr + '<button class="btn">অর্ডার করুন</button>';
+    d.innerHTML = '<img src="'+it.img+'" alt="" loading="lazy"><h3>'+it.name+'</h3><p class="price">৳'+it.price+'</p><button class="btn">অর্ডার করুন</button>';
     d.querySelector("button").onclick = () => openModal(it);
     box.appendChild(d);
   });
@@ -120,8 +128,9 @@ const modal = document.getElementById("modal");
 const msg = document.getElementById("msg");
 function openModal(it){
   selected = it;
+  document.getElementById("mimg").src = it.img;
   document.getElementById("mname").textContent = it.name;
-  document.getElementById("mprice").textContent = it.price ? "৳"+it.price : "";
+  document.getElementById("mprice").textContent = "৳"+it.price;
   msg.textContent = "";
   modal.style.display = "flex";
 }
@@ -135,7 +144,7 @@ document.getElementById("sendBtn").onclick = async () => {
   const btn = document.getElementById("sendBtn"); btn.disabled = true;
   try{
     await addDoc(collection(db, "orders"), {
-      product: selected.name, price: selected.price, category: current.name,
+      product: selected.name, photo: selected.img, price: selected.price, category: current.name,
       customerName: name, phone: phone, address: addr,
       size: document.getElementById("fsize").value,
       quantity: Number(document.getElementById("fqty").value) || 1,
@@ -150,7 +159,7 @@ document.getElementById("sendBtn").onclick = async () => {
   btn.disabled = false;
 };
 
-show("drop");
+show("hoodie");
 </script>
 </body>
 </html>
