@@ -30,7 +30,7 @@ h3.sec{text-align:center;margin:18px 0 12px;font-size:1.4rem}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.cats{grid-template-columns:repeat(7,1fr)}}
 .card{background:#fff;border-radius:12px;padding:8px;position:relative;cursor:pointer}
 .card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px}
-.badge{position:absolute;top:12px;left:12px;background:#000;color:#fff;border-radius:20px;padding:4px 10px;font-size:.8rem}
+.badge{position:absolute;top:12px;left:12px;background:#000;color:#fff;border-radius:20px;padding:4px 10px;font-size:.8rem;font-weight:bold}
 .card h4{font-size:.95rem;margin:8px 4px 4px}
 .stock{color:#2a7d2a;font-size:.85rem;margin:0 4px}
 .pr{margin:6px 4px 8px}
@@ -44,8 +44,9 @@ h3.sec{text-align:center;margin:18px 0 12px;font-size:1.4rem}
 .bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #ddd;z-index:5}
 .bottom a{text-decoration:none;color:#111;font-size:.95rem;font-weight:bold}
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:flex-start;justify-content:center;padding:12px;z-index:20;overflow:auto}
-.panel{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:520px;margin:auto}
+.panel{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:520px;margin:auto;position:relative}
 .panel img.big{width:100%;max-height:360px;object-fit:cover;border-radius:10px;margin-bottom:10px}
+.panel .badge{top:26px;left:26px;font-size:.95rem}
 .panel h2{font-size:1.3rem;margin-bottom:6px}
 .delivery{color:#666;margin:8px 0}
 .bigprice .old{font-size:1.3rem}
@@ -113,8 +114,8 @@ const db = getFirestore(initializeApp(firebaseConfig));
 
 // ===== SETTINGS: dam ar description ekhane bodlan =====
 const WAFFLE = "021E481F-E9D5-4CF7-9460-2747B1D99AC1.jpeg";
-const WAFFLE_PRICE = 650, WAFFLE_OLD = 900;
-const HOODIE_PRICE = 730, HOODIE_OLD = 1000;
+const WAFFLE_PRICE = 650, WAFFLE_OLD = 950;
+const HOODIE_PRICE = 730, HOODIE_OLD = 999;
 const SIZES = ["M","L","XL","XXL"];
 const DESC = {
  hoodie:   {title:"Premium Quality Hoodie", text:"Style, comfort ar quality-r perfect combination. Ei premium hoodie-ti toiri hoyeche modern fashion-er kotha mathay rekhe.", points:["Fabric: Soft ar thick fleece cotton, shite ushnota dey","Fit: Aramdayok comfortable fit, shara din pora jay","Quality: Mojbut sheloi, bar bar dhulleo rong ar shape thik thake","Print: Sharp ar durable, uthe jay na"]},
@@ -136,12 +137,12 @@ const categories = [
  { key:"bandana", name:"Bandana", items:[] },
  { key:"hoodie", name:"Hoodie", items:[] }
 ];
-categories.forEach(c => c.items.forEach(i => i.catKey = c.key));
 
 const $ = id => document.getElementById(id);
 const q = $("q"), box = $("products"), title = $("title");
 let activeKey = null, cart = [];
 
+function pct(it){ return it.old > it.price ? Math.round((it.old - it.price) * 100 / it.old) : 0; }
 function allItems(){ return categories.flatMap(c => c.items.map(i => ({...i, cat:c.name, catKey:c.key}))); }
 
 function drawCats(){
@@ -168,7 +169,7 @@ function draw(){
   list.forEach(it => {
     const d = document.createElement("div");
     d.className = "card";
-    const off = it.old > it.price ? Math.round((it.old - it.price) * 100 / it.old) : 0;
+    const off = pct(it);
     d.innerHTML = (off ? '<span class="badge">-'+off+'%</span>' : '') +
       '<img src="'+it.img+'" alt="" loading="lazy"><h4>'+it.name+'</h4><p class="stock">Stock-e Ache</p>' +
       '<p class="pr">' + (off ? '<span class="old">'+it.old+' Tk</span>' : '') + '<span class="new">'+it.price+' Tk</span></p>';
@@ -181,9 +182,10 @@ q.oninput = draw;
 function openProduct(it){
   let size = null, qty = 1;
   const info = DESC[it.catKey] || DESC.tee;
-  const off = it.old > it.price;
+  const off = pct(it);
   const pb = $("pbox");
   pb.innerHTML =
+   (off ? '<span class="badge">-'+off+'% OFF</span>' : '') +
    '<img class="big" src="'+it.img+'" alt="">' +
    '<h2>'+it.name+'</h2>' +
    '<p class="delivery">Order korle 3-5 dine delivery pabena</p>' +
@@ -203,7 +205,7 @@ function openProduct(it){
   $("qm").onclick = () => { if(qty > 1){ qty--; $("qv").textContent = qty; } };
   $("qp").onclick = () => { qty++; $("qv").textContent = qty; };
   const add = () => {
-    if(!size){ $("pmsg").textContent = "Age size select korun"; return false; }
+    if(!size){ $("pmsg").style.color = "red"; $("pmsg").textContent = "Age size select korun"; return false; }
     cart.push({name:it.name, photo:it.img, price:it.price, category:it.cat, size:size, quantity:qty});
     updateCart(); return true;
   };
