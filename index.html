@@ -113,9 +113,11 @@ const firebaseConfig = {
 const db = getFirestore(initializeApp(firebaseConfig));
 
 // ===== SETTINGS: dam ar description ekhane bodlan =====
+const REPO = "richone3880-png/RICH-ONE";
 const WAFFLE = "021E481F-E9D5-4CF7-9460-2747B1D99AC1.jpeg";
 const WAFFLE_PRICE = 650, WAFFLE_OLD = 950;
 const HOODIE_PRICE = 730, HOODIE_OLD = 999;
+const BANDANA_PRICE = 150, BANDANA_OLD = 200;
 const SIZES = ["M","L","XL","XXL"];
 const DESC = {
  hoodie:   {title:"Premium Quality Hoodie", text:"Style, comfort ar quality-r perfect combination. Ei premium hoodie-ti toiri hoyeche modern fashion-er kotha mathay rekhe.", points:["Fabric: Soft ar thick fleece cotton, shite ushnota dey","Fit: Aramdayok comfortable fit, shara din pora jay","Quality: Mojbut sheloi, bar bar dhulleo rong ar shape thik thake","Print: Sharp ar durable, uthe jay na"]},
@@ -124,7 +126,7 @@ const DESC = {
  tee:      {title:"Premium Basic T-Shirt", text:"Roj porar jonno perfect basic t-shirt, premium fabric-e toiri.", points:["Fabric: Premium soft cotton","Fit: Comfortable regular fit","Quality: Tikshno sheloi ar dirghosthayi rong","Je kono pant-er shathe mile jay"]},
  pant:     {title:"Premium Quality Pant", text:"Style ar aramer shathe toiri premium pant.", points:["Fabric: Mojbut ar aramdayok kapor","Fit: Bhalo fitting","Quality: Tikshno sheloi"]},
  shirt:    {title:"Premium Quality Shirt", text:"Office ar outing, duto-r jonno premium shirt.", points:["Fabric: Soft ar breathable kapor","Fit: Comfortable fit","Quality: Tikshno sheloi"]},
- bandana:  {title:"Premium Imported Bandana", text:"Stylish premium bandana, jekono look-e extra style joge.", points:["Fabric: Soft ar mojbut kapor","Design: Sundor ar sharp print","Quality: Dirghosthayi rong"]}
+ bandana:  {title:"Premium Imported Bandana", text:"Stylish premium bandana, jekono look-e extra style joge.", points:["Fabric: Soft ar mojbut kapor","Design: Sundor paisley print","Quality: Dirghosthayi rong","Mathay, golay ba hate, jekhane khushi pora jay"]}
 };
 // =======================================================
 
@@ -144,13 +146,14 @@ let activeKey = null, cart = [];
 
 function pct(it){ return it.old > it.price ? Math.round((it.old - it.price) * 100 / it.old) : 0; }
 function allItems(){ return categories.flatMap(c => c.items.map(i => ({...i, cat:c.name, catKey:c.key}))); }
+function src(p){ return encodeURI(p); }
 
 function drawCats(){
   $("cats").innerHTML = "";
   categories.forEach(c => {
     const d = document.createElement("div");
     d.className = "cat" + (c.key === activeKey ? " active" : "");
-    const pic = c.items.length ? '<img src="'+c.items[0].img+'" alt="">' : '<div class="ph">Shighroi</div>';
+    const pic = c.items.length ? '<img src="'+src(c.items[0].img)+'" alt="">' : '<div class="ph">Shighroi</div>';
     d.innerHTML = pic + '<b>'+c.name+'</b>';
     d.onclick = () => { activeKey = (activeKey === c.key) ? null : c.key; draw(); title.scrollIntoView({behavior:"smooth"}); };
     $("cats").appendChild(d);
@@ -171,7 +174,7 @@ function draw(){
     d.className = "card";
     const off = pct(it);
     d.innerHTML = (off ? '<span class="badge">-'+off+'%</span>' : '') +
-      '<img src="'+it.img+'" alt="" loading="lazy"><h4>'+it.name+'</h4><p class="stock">Stock-e Ache</p>' +
+      '<img src="'+src(it.img)+'" alt="" loading="lazy"><h4>'+it.name+'</h4><p class="stock">Stock-e Ache</p>' +
       '<p class="pr">' + (off ? '<span class="old">'+it.old+' Tk</span>' : '') + '<span class="new">'+it.price+' Tk</span></p>';
     d.onclick = () => openProduct(it);
     box.appendChild(d);
@@ -186,9 +189,9 @@ function openProduct(it){
   const pb = $("pbox");
   pb.innerHTML =
    (off ? '<span class="badge">-'+off+'% OFF</span>' : '') +
-   '<img class="big" src="'+it.img+'" alt="">' +
+   '<img class="big" src="'+src(it.img)+'" alt="">' +
    '<h2>'+it.name+'</h2>' +
-   '<p class="delivery">Order korle 3-5 dine delivery pabena</p>' +
+   '<p class="delivery">Order korle 3-5 dine delivery pabe</p>' +
    '<p class="bigprice">' + (off ? '<span class="old">'+it.old+' Tk</span>' : '') + '<span class="new">'+it.price+' Tk</span></p>' +
    '<p style="margin-top:14px"><b>Size:</b></p><div class="sizes" id="sizes"></div>' +
    '<div class="qtyrow"><div class="qty"><button id="qm">-</button><span id="qv">1</span><button id="qp">+</button></div>' +
@@ -262,19 +265,32 @@ function openCart(){
 }
 $("cartBtn").onclick = openCart;
 
-async function loadHoodies(){
+// Repository theke sob file-er path ane. Pehle GitHub, na hole jsDelivr.
+async function listFiles(){
   try{
-    const r = await fetch("https://api.github.com/repos/richone3880-png/RICH-ONE/contents/");
-    const files = await r.json();
-    categories.find(c => c.key === "hoodie").items = files
-      .filter(f => /\.(jpe?g|png|webp)$/i.test(f.name) && f.name !== WAFFLE)
-      .map((f,i) => ({name:"Premium Hoodie "+(i+1), price:HOODIE_PRICE, old:HOODIE_OLD, img:f.name}));
+    const r = await fetch("https://api.github.com/repos/" + REPO + "/git/trees/main?recursive=1");
+    const j = await r.json();
+    if(j.tree) return j.tree.filter(t => t.type === "blob").map(t => t.path);
   }catch(e){}
+  try{
+    const r = await fetch("https://data.jsdelivr.com/v1/package/gh/" + REPO + "@main?structure=flat");
+    const j = await r.json();
+    if(j.files) return j.files.map(f => f.name.replace(/^\//, ""));
+  }catch(e){}
+  return [];
+}
+
+async function loadPhotos(){
+  const paths = (await listFiles()).filter(p => /\.(jpe?g|png|webp|heic|avif)$/i.test(p));
+  const bandanas = paths.filter(p => p.toLowerCase().startsWith("bandana/"));
+  const hoodies = paths.filter(p => !p.includes("/") && p !== WAFFLE);
+  categories.find(c => c.key === "hoodie").items = hoodies.map((p,i) => ({name:"Premium Hoodie "+(i+1), price:HOODIE_PRICE, old:HOODIE_OLD, img:p}));
+  categories.find(c => c.key === "bandana").items = bandanas.map((p,i) => ({name:"Premium Bandana "+(i+1), price:BANDANA_PRICE, old:BANDANA_OLD, img:p}));
   draw();
 }
 
 draw();
-loadHoodies();
+loadPhotos();
 </script>
 </body>
-</html>i
+</html>
