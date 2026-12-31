@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rich One Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f4f4;color:#111;padding:14px}
+h1{font-size:1.4rem;letter-spacing:3px;margin-bottom:12px}
+.box{max-width:420px;margin:40px auto;background:#fff;border-radius:12px;padding:22px}
+input{width:100%;padding:12px;border:1px solid #bbb;border-radius:8px;font-size:1rem;margin:6px 0 12px}
+button{background:#111;color:#fff;border:none;border-radius:8px;padding:12px 18px;font-size:1rem;cursor:pointer}
+#app{display:none;max-width:700px;margin:auto}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.filters{margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
+.filters button{background:#ddd;color:#111;padding:8px 14px}
+.filters button.on{background:#111;color:#fff}
+.order{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;border-left:6px solid #888}
+.order.new{border-left-color:#d00}
+.order.confirmed{border-left-color:#e69500}
+.order.delivered{border-left-color:#2a7d2a}
+.order.cancelled{border-left-color:#999;opacity:.7}
+.order .head{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;color:#666;margin-bottom:8px}
+.order h3{font-size:1.05rem;margin-bottom:4px}
+.order a{color:#0a6ec9;font-weight:bold;text-decoration:none}
+.item{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eee;font-size:.95rem}
+.item img{width:54px;height:54px;object-fit:cover;border-radius:8px}
+.total{font-weight:bold;font-size:1.1rem;margin:10px 0}
+select{padding:10px;border-radius:8px;border:1px solid #bbb;font-size:1rem;width:100%}
+#err{color:#d00;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div class="box" id="login">
+<h1>RICH ONE ADMIN</h1>
+<label>Email</label><input id="em" type="email">
+<label>Password</label><input id="pw" type="password">
+<button id="loginBtn">Login</button>
+<p id="err"></p>
+</div>
+
+<div id="app">
+<div class="bar"><h1>ORDERS <span id="cnt"></span></h1><button id="outBtn">Logout</button></div>
+<div class="filters" id="filters"></div>
+<div id="list"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBybRV86Dr6sXt4MdMzPrqGT9dFemkdXbE",
+  authDomain: "rich-one-ad14d.firebaseapp.com",
+  projectId: "rich-one-ad14d",
+  storageBucket: "rich-one-ad14d.firebasestorage.app",
+  messagingSenderId: "1033232240839",
+  appId: "1:1033232240839:web:8ab0bd75bf9117c73f2ee2"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let docs = [], filter = "all", unsub = null;
+const STATUSES = ["new","confirmed","delivered","cancelled"];
+
+$("loginBtn").onclick = async () => {
+  $("err").textContent = "";
+  try{ await signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); }
+  catch(e){ $("err").textContent = "Email ba password vul"; }
+};
+$("outBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  if(user){
+    $("login").style.display = "none";
+    $("app").style.display = "block";
+    const qy = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+    unsub = onSnapshot(qy, snap => { docs = snap.docs.map(d => ({id:d.id, ...d.data()})); render(); },
+      () => { $("list").innerHTML = "<p>Order dekhar permission nei. Firestore rules-e apnar email thik ache kina dekhun.</p>"; });
+  } else {
+    if(unsub) unsub();
+    $("login").style.display = "block";
+    $("app").style.display = "none";
+  }
+});
+
+function drawFilters(){
+  const f = $("filters"); f.innerHTML = "";
+  ["all", ...STATUSES].forEach(s => {
+    const b = document.createElement("button");
+    b.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+    if(s === filter) b.className = "on";
+    b.onclick = () => { filter = s; render(); };
+    f.appendChild(b);
+  });
+}
+
+function render(){
+  drawFilters();
+  const newCount = docs.filter(o => (o.status || "new") === "new").length;
+  $("cnt").textContent = "(" + newCount + " new)";
+  const list = docs.filter(o => filter === "all" || (o.status || "new") === filter);
+  const box = $("list"); box.innerHTML = "";
+  if(!list.length){ box.innerHTML = "<p style='text-align:center;color:#777;padding:30px'>Kono order nei</p>"; return; }
+  list.forEach(o => {
+    const items = o.items || [{name:o.product, size:o.size, quantity:o.quantity, price:o.price, photo:o.photo}];
+    const total = o.total != null ? o.total : items.reduce((a,b) => a + (b.price||0) * (b.quantity||1), 0);
+    const when = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate().toLocaleString() : "";
+    const st = o.status || "new";
+    const d = document.createElement("div");
+    d.className = "order " + st;
+    d.innerHTML =
+      '<div class="head"><span>' + esc(when) + '</span><span>' + esc(st.toUpperCase()) + '</span></div>' +
+      '<h3>' + esc(o.customerName) + '</h3>' +
+      '<p><a href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a></p>' +
+      '<p style="margin:6px 0 8px">' + esc(o.address) + '</p>' +
+      items.map(i => '<div class="item">' + (i.photo ? '<img src="' + esc(encodeURI(i.photo)) + '" alt="">' : '') +
+        '<div>' + esc(i.name) + '<br>Size: ' + esc(i.size) + ' | Qty: ' + esc(i.quantity) + ' | ' + esc(i.price) + ' Tk</div></div>').join("") +
+      '<p class="total">Total: ' + esc(total) + ' Tk (Cash on Delivery)</p>' +
+      '<select>' + STATUSES.map(s => '<option value="' + s + '"' + (s === st ? ' selected' : '') + '>' + s + '</option>').join("") + '</select>';
+    d.querySelector("select").onchange = e => updateDoc(doc(db, "orders", o.id), {status: e.target.value});
+    box.appendChild(d);
+  });
+}
+</script>
+</body>
+</html>
